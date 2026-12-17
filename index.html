@@ -410,6 +410,10 @@
     const imgContainer = document.getElementById('image-container');
     const imgEl = document.getElementById('task-img');
 
+    lockedCorrectLetters = [];
+    selectedSingleChoice = null;
+    attemptsCount = 0;
+
     const taskId = getTaskId();
     updateTabTitle(taskId);
 
@@ -427,8 +431,8 @@
     loaderEl.innerText = `Завантаження даних...`;
 
     try {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`;
-      const response = await fetch(url);
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}&t=${Date.now()}`;
+      const response = await fetch(url, { cache: 'no-store' });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const csvText = await response.text();
 
@@ -596,6 +600,7 @@
 
       const saved = loadUserAnswer(task.task_id);
       if (saved && saved.type === 'matching') {
+        lockedCorrectLetters = [];
         attemptsCount = saved.attempts || 1;
         const s1 = document.getElementById('match-1');
         const s2 = document.getElementById('match-2');
@@ -910,6 +915,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
 </script>
 </body>
 </html>
